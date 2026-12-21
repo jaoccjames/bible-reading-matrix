@@ -528,7 +528,7 @@ async function goLayer3(ch, part) {
   const pd = part ? parts[part - 1] : null;
   const sd = pd || studyData[bk + '_' + ch] || {};
 
-  $('chTitleText').textContent = currentBook.zh + '第' + ch + '章' +
+  $('chTitleText').textContent = currentBook.zh + '第' + ch + (currentBook.zh === '詩篇' ? '篇' : '章') +
     (pd ? '（' + pd.from + '–' + pd.to + '節）' : '');
   renderPartBar(parts, part);
   $('bibleIcon').textContent = '📕';

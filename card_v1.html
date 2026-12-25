@@ -199,13 +199,14 @@
     </div>
 
     <a id="backLink"
-       href="https://jaoccjames.github.io/bible-reading-matrix/index_v7.html"
+       href="https://jaoccjames.github.io/bible-reading-matrix/index_v10.html"
        target="_blank">📖 每日讀經方陣｜聖經經卷查詢</a>
   </div>
 
 <script>
 // ── 路徑設定（與 index_v7 相同） ────────────────────────────────────────────
-const RAW = 'https://raw.githubusercontent.com/jaoccjames/bible-reading-matrix/main/data';
+const RAW    = 'https://jaoccjames.github.io/bible-reading-matrix/data';                    // 主要來源：GitHub Pages
+const BACKUP = 'https://cdn.jsdelivr.net/gh/jaoccjames/bible-reading-matrix@main/data';   // 備援來源：jsDelivr（主要來源失敗時自動改用）
 const FILE_CATALOG    = RAW + '/' + encodeURIComponent('每日讀經方陣_聖經目錄_V1腓立比.csv');
 const FILE_VERSE_CARD = RAW + '/' + encodeURIComponent('經文卡_1189章.csv');
 // ──────────────────────────────────────────────────────────────────────────
@@ -234,11 +235,16 @@ function esc(s) {
     .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-async function fetchText(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.text();
+async function fetchData(url) {
+  try {
+    const r = await fetch(url, { cache: 'no-cache' });   // 每次先確認有無新版；沒變就用快取
+    if (r.ok) return r;
+  } catch (e) { /* 連線失敗，改用備援來源 */ }
+  const r2 = await fetch(url.replace(RAW, BACKUP));
+  if (!r2.ok) throw new Error('HTTP ' + r2.status + ': ' + url);
+  return r2;
 }
+async function fetchText(url) { return (await fetchData(url)).text(); }
 
 function parseCSV(text) {
   return new Promise((resolve, reject) => {
@@ -371,7 +377,7 @@ function renderCard(vc, bookName, ch) {
   dlBtn.textContent = '⬇️ 下載經文卡';
 
   // 返回連結
-  const backUrl = 'https://jaoccjames.github.io/bible-reading-matrix/index_v7.html'
+  const backUrl = 'https://jaoccjames.github.io/bible-reading-matrix/index_v10.html'
     + '?book=' + encodeURIComponent(bookName) + '&ch=' + ch;
   $('backLink').href = backUrl;
 

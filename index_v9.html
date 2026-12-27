@@ -30,6 +30,46 @@
     .wrap{max-width:1050px;margin:0 auto;padding:18px;}
     h1{margin:8px 0 10px;text-align:center;font-size:26px;letter-spacing:.5px;}
 
+    /* ── 使用小撇步（標題旁 💡）── */
+    .tips-head{position:relative;}
+    body.layer3 .tips-head{display:none;}
+    .tips-btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:36px;height:36px;margin-left:8px;padding:0;
+      vertical-align:middle;position:relative;top:-2px;
+      border:1px solid #f0cf73;border-radius:50%;background:#fff6d8;
+      font-size:19px;line-height:1;cursor:pointer;font-family:inherit;
+      transition:background .2s,box-shadow .2s;
+    }
+    .tips-btn:hover,.tips-btn[aria-expanded="true"]{
+      background:#ffe9a6;box-shadow:0 2px 10px rgba(214,160,20,.4);
+    }
+    .tips-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+    .tips-pop{
+      position:absolute;top:100%;left:50%;transform:translateX(-50%);
+      z-index:50;width:min(480px,100%);padding-top:4px;
+      visibility:hidden;opacity:0;transition:opacity .15s,visibility .15s;
+    }
+    .tips-pop.show{visibility:visible;opacity:1;}
+    .tips-box{
+      background:#fff;border:1px solid var(--border);border-radius:14px;
+      padding:18px 20px;box-shadow:0 12px 36px rgba(20,50,70,.22);
+      font-size:16px;line-height:1.7;text-align:left;
+    }
+    .tips-title{
+      font-size:18px;font-weight:700;color:var(--teal);text-align:center;
+      padding-bottom:10px;border-bottom:1px solid var(--border);
+    }
+    .tips-sec{margin-top:12px;}
+    .tips-sec b{color:var(--teal);}
+    .tips-note{color:#8a5a00;}
+    .tips-sec ol{list-style:none;margin:4px 0 0;padding:0;}
+    .tips-sec li{padding-left:1.9em;text-indent:-1.9em;}
+    .tips-end{
+      margin-top:14px;padding:10px 14px;border-radius:10px;
+      background:#fff6d8;text-align:center;
+    }
+
     .breadcrumb{ display:none; }
     .bc-link{cursor:pointer;color:var(--teal);font-weight:600;text-decoration:underline;}
     .bc-link:hover{color:var(--blue);}
@@ -267,7 +307,31 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>每日讀經方陣｜聖經經卷查詢</h1>
+  <div class="tips-head">
+    <h1>每日讀經方陣｜聖經經卷查詢<button type="button" class="tips-btn" id="tipsBtn" aria-label="使用小撇步" aria-expanded="false" aria-controls="tipsPop">💡</button></h1>
+    <div class="tips-pop" id="tipsPop">
+      <div class="tips-box">
+        <div class="tips-title">「每日讀經方陣」使用小撇步</div>
+        <div class="tips-sec">
+          <b>晨更靈修時：</b>以親近神，禱告傾聽為主 <span class="tips-note">[勿在意有沒有讀完]</span>
+          <ol>
+            <li>(1) 讀經文，有感動部分禱告傾聽</li>
+            <li>(2) 看經文卡，以敬拜詩歌回應</li>
+          </ol>
+        </div>
+        <div class="tips-sec">
+          <b>速讀聖經時：</b>以了解本章內容大意為主 <span class="tips-note">[勿在意是否全都懂]</span>
+          <ol>
+            <li>(1) 讀經文、背景簡介、核心屬靈意涵</li>
+            <li>(2) 重點經文與思想題目擇一成為今日默想主題</li>
+          </ol>
+        </div>
+        <div class="tips-end">
+          一天只要有一個領受，就很棒了！<br>寫下、分享、活出你的領受，持之以恆，神必賜福。
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="breadcrumb" id="breadcrumb"></div>
   <div class="err" id="err"></div>
   <div class="loading" id="loading">載入資料中…</div>
@@ -789,6 +853,36 @@ async function handleUrlParams() {
 }
 
 init().then(handleUrlParams);
+</script>
+<script>
+/* 使用小撇步：滑鼠移到 💡 顯示；手機點一下開、再點或點旁邊關閉 */
+(function(){
+  const btn = document.getElementById('tipsBtn');
+  const pop = document.getElementById('tipsPop');
+  let timer, lastPointer = '';
+  function show(on){
+    clearTimeout(timer);
+    pop.classList.toggle('show', on);
+    btn.setAttribute('aria-expanded', on);
+  }
+  [btn, pop].forEach(function(el){
+    el.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') show(true); });
+    el.addEventListener('pointerleave', function(e){
+      if(e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = setTimeout(function(){ show(false); }, 200);   // 留時間讓游標移進訊息框
+    });
+  });
+  btn.addEventListener('pointerdown', function(e){ lastPointer = e.pointerType; });
+  btn.addEventListener('click', function(e){
+    const byMouse = e.detail > 0 && lastPointer === 'mouse';
+    show(byMouse || !pop.classList.contains('show'));
+  });
+  document.addEventListener('pointerdown', function(e){
+    if(!btn.contains(e.target) && !pop.contains(e.target)) show(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') show(false); });
+})();
 </script>
 </body>
 </html>
